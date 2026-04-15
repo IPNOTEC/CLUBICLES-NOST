@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000080">
+<title>CLUBICLES.CLUB · WiFi Portal · NOST MODE</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #000000;
+  --xp-blue: #003399;
+  --xp-title: #0055EA;
+  --xp-grad1: #0A246A;
+  --xp-grad2: #3A6EA5;
+  --xp-gray: #C0C0C0;
+  --xp-dark: #808080;
+  --xp-btn: #D4D0C8;
+  --xp-green: #008000;
+  --term-green: #33FF00;
+  --term-amber: #FFB000;
+  --term-dim: #0a3a0a;
+  --win-bg: #3A6EA5;
+  --g: #33FF00;
+  --v: #BF00FF;
+  --b: #00C8FF;
+  --y: #FFE600;
+  --o: #FF6200;
+  --r: #FF2244;
+  --w: #FFFFFF;
+  --pixel: 'Press Start 2P', monospace;
+  --term: 'VT323', monospace;
+  --mono: 'IBM Plex Mono', monospace;
+  --crt-flicker: 1;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { font-size: 18px; }
+html, body { width:100%; height:100%; background:#000; overflow:hidden; }
+body {
+  font-family: var(--term);
+  color: var(--term-green);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  position: relative;
+}
+/* CRT Scanlines */
+body::after {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9998;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+  opacity: var(--crt-flicker);
+}
+/* CRT Vignette */
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9997;
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.6) 100%);
+}
+/* ═══ SHELL ═══ */
+.shell {
+  width: 100vw; height: 100vh; max-width: 480px;
+  background: #000;
+  display: flex; flex-direction: column;
+  overflow: hidden; position: relative;
+  border-left: 2px solid #003399;
+  border-right: 2px solid #003399;
+  image-rendering: pixelated;
+}
+/* ═══ XP-STYLE TITLE BAR ═══ */
+.status-bar {
+  height: 44px;
+  background: linear-gradient(180deg, #0A246A 0%, #3A6EA5 30%, #0A246A 100%);
+  border-bottom: 2px solid #000;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 8px;
+  flex-shrink: 0; z-index: 100;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+}
+.sb-brand {
+  font-family: var(--pixel);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+}
+.sb-brand .dot { color: #C0C0C0; }
+.sb-brand .club { color: #33FF00; text-shadow: 0 0 6px rgba(51,255,0,0.7), 1px 1px 0 #000; }
+.sb-right { display: flex; align-items: center; gap: 6px; }
+/* Win98 Founder button - compact, fits in title bar */
+.founder-btn {
+  font-family: var(--pixel); font-size: 6px; color: #000;
+  background: var(--xp-btn); border: 2px outset #fff;
+  padding: 3px 6px; cursor: pointer; letter-spacing: 0.06em;
+  white-space: nowrap;
+  display: flex; align-items: center; gap: 4px;
+  line-height: 1;
+}
+.founder-btn:active { border-style: inset; }
+.founder-btn .f-blink {
+  width: 6px; height: 6px; background: #FF6200;
+  box-shadow: 0 0 4px #FF6200;
+  animation: fBlink90 1.2s step-end infinite;
+  flex-shrink: 0;
+}
+@keyframes fBlink90 { 0%,49%{opacity:1;} 50%,100%{opacity:0.25;} }
+.sb-live { display: flex; align-items: center; gap: 4px; font-family: var(--term); font-size: 16px; color: var(--term-green); letter-spacing: 0.1em; }
+.sb-dot { width: 6px; height: 6px; background: var(--term-green); box-shadow: 0 0 6px var(--term-green); animation: blink90 1.5s step-end infinite; }
+.sb-clock { font-family: var(--term); font-size: 18px; color: #fff; letter-spacing: 0.1em;
+  background: #000080; border: 1px inset #808080; padding: 1px 6px; }
+@keyframes blink90 { 0%,49%{opacity:1;} 50%,100%{opacity:0.15;} }
+
+/* ═══ TOP TAGLINE MARQUEE ═══ */
+.tagline-bar {
+  background: #000080;
+  border-bottom: 2px solid #000;
+  padding: 6px 10px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.tagline-bar::before {
+  content: ''; position: absolute; top:0; left:0; right:0; height: 1px;
+  background: rgba(255,255,255,0.25);
+}
+.tagline-inner {
+  font-family: var(--pixel);
+  font-size: 7px; color: #fff;
+  letter-spacing: 0.08em; text-align: center;
+  line-height: 1.6;
+  text-shadow: 1px 1px 0 #000;
+}
+.tagline-inner .hl { color: var(--term-green); text-shadow: 0 0 6px rgba(51,255,0,0.7), 1px 1px 0 #000; }
+.tagline-inner .amber { color: var(--term-amber); text-shadow: 0 0 6px rgba(255,176,0,0.6), 1px 1px 0 #000; }
+
+/* ═══ SCREENS ═══ */
+.screen {
+  position: absolute; inset: 44px 0 24px;
+  display: flex; flex-direction: column;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s step-end;
+  overflow-y: auto; overflow-x: hidden;
+}
+.screen.active { opacity: 1; pointer-events: all; }
+.screen::-webkit-scrollbar { width: 14px; }
+.screen::-webkit-scrollbar-track { background: #C0C0C0; border: 1px solid #808080; }
+.screen::-webkit-scrollbar-thumb { background: var(--xp-btn); border: 2px outset #fff; }
+
+/* Adjust screen offset to account for tagline bar */
+.screen.has-tagline { inset: 76px 0 24px; }
+
+/* ═══ LANDING (PHONE + PIN) ═══ */
+#sc-phone { background: #000; padding: 0; }
+.land-hero { display: flex; flex-direction: column; padding: 12px 14px 8px; gap: 0; }
+
+/* 90s-style window panel */
+.win-panel {
+  width: 100%; margin-bottom: 10px;
+  border: 2px outset #C0C0C0;
+  background: #C0C0C0;
+}
+.win-panel-title {
+  background: linear-gradient(90deg, #000080, #1084d0);
+  padding: 3px 6px;
+  font-family: var(--pixel); font-size: 8px;
+  color: #fff; text-shadow: 1px 1px 0 #000;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.win-panel-btns { display: flex; gap: 2px; }
+.win-panel-btn {
+  width: 16px; height: 14px;
+  background: var(--xp-btn); border: 2px outset #fff;
+  font-family: var(--term); font-size: 12px; color: #000;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; line-height: 1;
+}
+.win-panel-body { padding: 10px; background: #000; }
+
+/* Hero block */
+.hero-block {
+  width: 100%;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 14px 12px; margin-bottom: 8px;
+  background: #000;
+  border: 2px inset #808080;
+}
+.hero-eyebrow {
+  font-family: var(--pixel); font-size: 6px;
+  color: #808080; letter-spacing: 0.15em;
+  margin-bottom: 8px;
+}
+.hero-logo {
+  font-family: var(--pixel); font-size: 18px;
+  line-height: 1; margin-bottom: 6px;
+  text-align: center;
+  animation: logoPulse 3s step-end infinite;
+}
+.hero-logo .c1 { color: #fff; text-shadow: 1px 1px 0 #000; }
+.hero-logo .sep { color: #808080; }
+.hero-logo .c2 { color: var(--term-green); text-shadow: 0 0 8px var(--term-green), 1px 1px 0 #000; }
+@keyframes logoPulse { 0%,90%{filter:brightness(1);} 92%{filter:brightness(1.3);} 94%{filter:brightness(1);} 96%{filter:brightness(1.2);} 100%{filter:brightness(1);} }
+.hero-sub {
+  font-family: var(--term); font-size: 18px;
+  color: var(--term-green); text-align: center;
+  margin-top: 4px;
+}
+.hero-sub .arrow { color: var(--term-amber); }
+
+/* Screen header (for screens 2, 3) */
+.screen-header { background: linear-gradient(180deg, #0A246A, #3A6EA5); border-bottom: 2px solid #000; padding: 10px 14px; flex-shrink: 0; }
+.sh-step { font-family: var(--term); font-size: 16px; color: #C0C0C0; margin-bottom: 4px; }
+.sh-title { font-family: var(--pixel); font-size: 10px; color: #fff; text-shadow: 1px 1px 0 #000; }
+.sh-title span { color: var(--term-green); }
+
+/* Form body */
+.form-body { flex: 1; padding: 12px; overflow-y: auto; background: #0a0a0a; }
+.form-block { border: 2px outset #808080; background: #1a1a1a; margin-bottom: 8px; overflow: hidden; }
+.form-block.active { border-color: var(--term-green); }
+.form-block.done { border-color: #005500; background: rgba(51,255,0,0.02); }
+.form-block-hdr { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #222; }
+.form-num {
+  width: 20px; height: 20px; border: 2px outset #808080;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--pixel); font-size: 7px; color: #808080; flex-shrink: 0;
+  background: #333;
+}
+.form-block.done .form-num { border-color: var(--term-green); color: var(--term-green); background: #003300; }
+.form-block.active .form-num { border-color: var(--term-green); color: #000; background: var(--term-green); }
+.form-block-title { font-family: var(--pixel); font-size: 7px; color: #fff; flex: 1; text-shadow: 1px 1px 0 #000; }
+.form-block-status { font-family: var(--term); font-size: 16px; color: #555; }
+.form-block.done .form-block-status { color: var(--term-green); }
+.form-block.active .form-block-status { color: var(--term-amber); }
+.form-inner { padding: 10px; border-top: 1px solid #333; }
+
+.inp-label { display: block; font-family: var(--pixel); font-size: 7px; color: #808080; margin-bottom: 6px; margin-top: 4px; }
+.inp-wrap { width: 100%; border: 2px inset #808080; background: #000; display: flex; align-items: stretch; margin-bottom: 6px; }
+.inp-wrap:focus-within { border-color: var(--term-green); box-shadow: 0 0 4px rgba(51,255,0,0.3); }
+.inp-prefix { padding: 0 8px; font-family: var(--term); font-size: 22px; color: var(--term-green); border-right: 1px solid #333; display: flex; align-items: center; background: #111; flex-shrink: 0; }
+.gen-inp { flex: 1; background: #000; border: none; outline: none; color: var(--term-green); font-family: var(--term); font-size: 24px; padding: 10px 8px; caret-color: var(--term-green); min-width: 0; }
+.gen-inp::placeholder { color: #1a3a1a; font-size: 18px; }
+.inp-hint { font-family: var(--term); font-size: 14px; color: #555; margin-bottom: 6px; }
+
+/* Split row (country code + phone) */
+.split-row { display: flex; gap: 6px; align-items: flex-start; }
+.split-cc { width: 72px; flex-shrink: 0; }
+.split-main { flex: 1; min-width: 0; }
+
+/* City badge under pincode */
+.pin-city-badge {
+  font-family: var(--term); font-size: 16px;
+  letter-spacing: 0.08em; color: var(--term-green);
+  padding: 4px 0 0; min-height: 22px;
+  display: flex; align-items: center; gap: 6px;
+  opacity: 0; transition: opacity 0.3s;
+}
+.pin-city-badge.show { opacity: 1; }
+.pin-city-badge .city-sq {
+  width: 6px; height: 6px; background: var(--term-green);
+  box-shadow: 0 0 6px var(--term-green);
+  flex-shrink: 0;
+}
+.pin-city-badge.loading { color: #888; }
+.pin-city-badge.loading .city-sq { background: var(--term-amber); box-shadow: 0 0 6px var(--term-amber); animation: blink90 0.6s step-end infinite; }
+.pin-city-badge.error { color: var(--r); }
+.pin-city-badge.error .city-sq { background: var(--r); box-shadow: 0 0 6px var(--r); }
+
+.err-line {
+  font-family: var(--term); font-size: 16px; color: var(--r);
+  letter-spacing: 0.05em; padding: 4px 0; display: none;
+  text-shadow: 0 0 4px rgba(255,34,68,0.5);
+}
+.err-line.show { display: block; }
+
+/* CTA Button */
+.btn-cta {
+  width: 100%; padding: 12px;
+  background: #008000; border: 3px outset #33FF00;
+  color: #fff; font-family: var(--pixel);
+  font-size: 9px; letter-spacing: 0.1em;
+  cursor: pointer; text-shadow: 1px 1px 0 #000;
+  margin-top: 6px;
+  text-transform: uppercase;
+  transition: all 0.1s;
+}
+.btn-cta:active { border-style: inset; }
+.btn-cta:hover { background: #00a000; }
+.btn-cta:disabled { opacity: 0.3; cursor: not-allowed; }
+.btn-cta.secondary { background: #333; border-color: #808080; color: #C0C0C0; margin-top: 6px; border-width: 2px; }
+.btn-cta.secondary:hover { background: #444; }
+
+/* Sub banner (fomo) */
+.fomo-banner {
+  width: 100%;
+  background: #000080;
+  border: 2px inset #808080;
+  padding: 8px 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+.fomo-label { font-family: var(--term); font-size: 15px; color: #C0C0C0; letter-spacing: 0.05em; }
+.fomo-count { font-family: var(--pixel); font-size: 12px; color: var(--term-green); text-shadow: 0 0 8px var(--term-green); }
+.fomo-plus { font-size: 8px; }
+
+.sys-note {
+  font-family: var(--term); font-size: 14px; color: #555;
+  text-align: center; padding: 6px; line-height: 1.5;
+  border-top: 1px dashed #222; margin-top: 8px;
+}
+
+/* ═══ OTP SCREEN ═══ */
+.otp-body { flex: 1; padding: 12px; overflow-y: auto; background: #0a0a0a; display: flex; flex-direction: column; }
+.otp-info {
+  border: 2px inset #808080; background: #111;
+  padding: 10px; margin-bottom: 12px;
+}
+.otp-info-line { font-family: var(--term); font-size: 18px; color: #C0C0C0; line-height: 1.5; }
+.otp-info-line .phone-mask { color: var(--term-green); font-family: var(--term); }
+.otp-info-demo { font-family: var(--pixel); font-size: 6px; color: var(--term-amber); margin-top: 6px; text-shadow: 0 0 4px rgba(255,176,0,0.5); }
+
+.otp-digits { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
+.od { width: 52px; height: 58px; background: #000; border: 2px inset #808080; display: flex; align-items: center; justify-content: center; font-family: var(--pixel); font-size: 18px; color: var(--term-green); }
+.od.lit { border-color: var(--term-green); background: #001a00; box-shadow: 0 0 8px rgba(51,255,0,0.3); }
+.od.done { border-color: #005500; background: #001100; }
+.od input { width:100%; height:100%; background:transparent; border:none; outline:none; color:var(--term-green); font-family:var(--pixel); font-size:18px; text-align:center; caret-color:var(--term-green); }
+.od input::-webkit-outer-spin-button, .od input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+.od input[type=number] { -moz-appearance:textfield; }
+
+.otp-bar-wrap { width:100%; height:4px; background:#111; margin-bottom:8px; border: 1px inset #808080; }
+.otp-bar-fill { height:100%; width:0%; background: repeating-linear-gradient(90deg, var(--term-green) 0px, var(--term-green) 4px, #000 4px, #000 8px); transition: width 0.2s linear; }
+.otp-status { font-family: var(--term); font-size: 18px; color: #555; text-align: center; min-height: 20px; margin-bottom: 8px; }
+.otp-status.verified { color: var(--term-green); text-shadow: 0 0 6px var(--term-green); }
+.otp-status.error { color: var(--r); text-shadow: 0 0 6px rgba(255,34,68,0.5); }
+
+.resend-row {
+  font-family: var(--term); font-size: 16px; color: #555;
+  text-align: center; letter-spacing: 0.05em; padding: 8px 0;
+}
+.resend-row span { color: var(--term-green); }
+.resend-row.ready span { cursor: pointer; color: var(--term-amber); text-decoration: underline; }
+
+/* ═══ CHOICE SCREEN ═══ */
+.choice-body { flex: 1; padding: 12px; overflow-y: auto; background: #0a0a0a; display: flex; flex-direction: column; }
+.verified-ring {
+  width: 80px; height: 80px;
+  border: 3px solid var(--term-green);
+  display: flex; align-items: center; justify-content: center;
+  margin: 6px auto 12px;
+  position: relative;
+  animation: liveRingPulse90 2s step-end infinite;
+}
+@keyframes liveRingPulse90 { 0%,49%{box-shadow:0 0 12px var(--term-green);} 50%,100%{box-shadow:0 0 30px var(--term-green);} }
+.verified-ring-inner {
+  font-family: var(--pixel); font-size: 20px; color: var(--term-green);
+  text-shadow: 0 0 12px var(--term-green);
+}
+.choice-title {
+  font-family: var(--pixel); font-size: 11px; color: #fff;
+  text-align: center; line-height: 1.7;
+  text-shadow: 1px 1px 0 #000;
+  margin-bottom: 6px;
+}
+.choice-title span { color: var(--term-green); text-shadow: 0 0 8px rgba(51,255,0,0.5); }
+.choice-sub {
+  font-family: var(--term); font-size: 16px; color: #888;
+  text-align: center; margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+/* User data card */
+.user-data-card {
+  width: 100%; border: 2px outset #808080; background: #1a1a1a;
+  padding: 10px; margin-bottom: 12px; position: relative;
+}
+.user-data-card::before {
+  content: 'VERIFIED USER DATA';
+  position: absolute; top: -8px; left: 8px;
+  font-family: var(--pixel); font-size: 5px; color: #555;
+  background: #0a0a0a; padding: 0 4px;
+}
+.udc-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 4px 0; border-bottom: 1px solid #222;
+  font-family: var(--term); font-size: 17px;
+}
+.udc-row:last-child { border-bottom: none; }
+.udc-key { color: #808080; }
+.udc-val { color: #fff; }
+.udc-val.g { color: var(--term-green); }
+
+/* Create profile card — replaces disco card */
+.profile-card {
+  width: 100%; border: 3px outset var(--term-green);
+  background: #001a00; padding: 0;
+  margin-bottom: 10px; cursor: pointer;
+  position: relative; overflow: hidden;
+  transition: all 0.15s;
+}
+.profile-card:active { border-style: inset; }
+.profile-card::before {
+  content: '★ RECOMMENDED';
+  position: absolute; top: -8px; right: 8px;
+  font-family: var(--pixel); font-size: 6px;
+  color: var(--term-green); background: #000;
+  padding: 0 4px; z-index: 2;
+}
+/* VIBGYOR dot strip — top border decoration */
+.vibgyor-strip {
+  display: flex; height: 4px;
+  background: #000;
+}
+.vibgyor-strip span { flex: 1; }
+.vibgyor-strip span:nth-child(1) { background: var(--v); box-shadow: 0 0 4px var(--v); }
+.vibgyor-strip span:nth-child(2) { background: #5570FF; box-shadow: 0 0 4px #5570FF; }
+.vibgyor-strip span:nth-child(3) { background: var(--b); box-shadow: 0 0 4px var(--b); }
+.vibgyor-strip span:nth-child(4) { background: var(--g); box-shadow: 0 0 4px var(--g); }
+.vibgyor-strip span:nth-child(5) { background: var(--y); box-shadow: 0 0 4px var(--y); }
+.vibgyor-strip span:nth-child(6) { background: var(--o); box-shadow: 0 0 4px var(--o); }
+.vibgyor-strip span:nth-child(7) { background: var(--r); box-shadow: 0 0 4px var(--r); }
+.vibgyor-strip.cycle span { animation: vibCycle 2s step-end infinite; }
+.vibgyor-strip.cycle span:nth-child(1) { animation-delay: 0s; }
+.vibgyor-strip.cycle span:nth-child(2) { animation-delay: 0.1s; }
+.vibgyor-strip.cycle span:nth-child(3) { animation-delay: 0.2s; }
+.vibgyor-strip.cycle span:nth-child(4) { animation-delay: 0.3s; }
+.vibgyor-strip.cycle span:nth-child(5) { animation-delay: 0.4s; }
+.vibgyor-strip.cycle span:nth-child(6) { animation-delay: 0.5s; }
+.vibgyor-strip.cycle span:nth-child(7) { animation-delay: 0.6s; }
+@keyframes vibCycle { 0%,49%{opacity:1;} 50%,100%{opacity:0.4;} }
+
+.profile-card-inner { padding: 14px 12px; }
+.profile-card-label {
+  font-family: var(--pixel); font-size: 11px;
+  color: var(--term-green); text-align: center;
+  text-shadow: 0 0 10px var(--term-green), 1px 1px 0 #000;
+  letter-spacing: 0.1em; margin-bottom: 6px;
+}
+.profile-card-url {
+  font-family: var(--term); font-size: 16px; color: #C0C0C0;
+  text-align: center; letter-spacing: 0.08em;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.profile-card-url .live-sq {
+  width: 6px; height: 6px; background: var(--term-green);
+  box-shadow: 0 0 6px var(--term-green);
+  animation: blink90 1.5s step-end infinite;
+}
+.profile-card-arrow {
+  font-family: var(--pixel); font-size: 10px;
+  color: var(--term-green); text-align: right;
+  margin-top: 6px;
+}
+
+/* Ghost buttons — bookmark / browse */
+.ghost-btn {
+  width: 100%; padding: 11px;
+  background: var(--xp-btn); border: 2px outset #fff;
+  color: #000; font-family: var(--pixel);
+  font-size: 8px; letter-spacing: 0.08em;
+  cursor: pointer; margin-bottom: 6px;
+  text-align: center;
+}
+.ghost-btn:active { border-style: inset; }
+.ghost-btn.dark {
+  background: #1a1a1a; border: 2px outset #555;
+  color: #808080; font-size: 7px;
+}
+.ghost-btn.dark:active { border-style: inset; }
+
+/* ═══ FOOTER ═══ */
+.footer-bar { height: 24px; background: linear-gradient(180deg, #0A246A, #3A6EA5); border-top: 2px solid #000; display: flex; align-items: center; justify-content: space-around; z-index: 200; flex-shrink: 0; }
+.fb-stat { display: flex; align-items: center; gap: 3px; font-family: var(--term); font-size: 14px; color: #C0C0C0; }
+.fb-stat strong { font-family: var(--pixel); font-size: 7px; color: var(--term-green); }
+.fb-dot { width: 4px; height: 4px; background: var(--term-green); animation: blink90 2s step-end infinite; }
+.fb-divider { width: 1px; height: 12px; background: #808080; }
+.fb-ipnotec { font-family: var(--pixel); font-size: 6px; color: var(--term-amber); text-shadow: 0 0 6px rgba(255,176,0,0.5); letter-spacing: 0.1em; }
+
+/* ═══ FOUNDER MODAL ═══ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 900;
+  background: rgba(0,0,0,0.95);
+  display: none; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.open { display: flex; animation: modalUp 0.3s step-end; }
+@keyframes modalUp { 0%{opacity:0;transform:translateY(20px);} 100%{opacity:1;transform:translateY(0);} }
+
+.modal-win {
+  width: 100%; max-width: 480px;
+  background: #C0C0C0;
+  border: 2px outset #fff;
+  border-bottom: none;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.modal-titlebar {
+  background: linear-gradient(90deg, #000080, #1084d0);
+  padding: 4px 6px;
+  font-family: var(--pixel); font-size: 8px;
+  color: #fff; text-shadow: 1px 1px 0 #000;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.modal-title-txt { letter-spacing: 0.08em; }
+.modal-x {
+  width: 18px; height: 16px;
+  background: var(--xp-btn); border: 2px outset #fff;
+  font-family: var(--term); font-size: 14px; color: #000;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; line-height: 1;
+}
+.modal-x:active { border-style: inset; }
+
+.modal-body { padding: 12px; background: #0a0a0a; }
+.modal-intro {
+  border: 2px inset #808080; background: #000;
+  padding: 8px 10px; margin-bottom: 12px;
+}
+.modal-intro-line {
+  font-family: var(--term); font-size: 16px; color: var(--term-green);
+  letter-spacing: 0.08em; line-height: 1.5;
+}
+.modal-intro-line .amber { color: var(--term-amber); }
+
+.modal-field { margin-bottom: 10px; }
+.modal-field-label {
+  display: block; font-family: var(--pixel); font-size: 7px;
+  color: #808080; margin-bottom: 5px;
+}
+.modal-field-inp {
+  width: 100%; border: 2px inset #808080; background: #000;
+  color: var(--term-green); font-family: var(--term); font-size: 22px;
+  padding: 8px 10px; outline: none;
+  caret-color: var(--term-green);
+  -webkit-appearance: none;
+}
+.modal-field-inp:focus { border-color: var(--term-green); box-shadow: 0 0 4px rgba(51,255,0,0.3); }
+.modal-field-inp::placeholder { color: #1a3a1a; font-size: 18px; }
+textarea.modal-field-inp {
+  resize: none; height: 70px; line-height: 1.4;
+  font-family: var(--term);
+}
+
+.modal-wa-btn {
+  width: 100%; padding: 12px;
+  background: #008000; border: 3px outset #33FF00;
+  color: #fff; font-family: var(--pixel);
+  font-size: 8px; letter-spacing: 0.1em;
+  cursor: pointer; text-shadow: 1px 1px 0 #000;
+  margin-top: 8px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.modal-wa-btn:active { border-style: inset; }
+.modal-cancel-btn {
+  width: 100%; padding: 10px; margin-top: 6px;
+  background: var(--xp-btn); border: 2px outset #fff;
+  color: #000; font-family: var(--pixel); font-size: 7px;
+  letter-spacing: 0.08em; cursor: pointer;
+}
+.modal-cancel-btn:active { border-style: inset; }
+
+/* ═══ TOAST ═══ */
+.toast {
+  position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%);
+  background: #000080; border: 2px outset #fff; color: #fff;
+  font-family: var(--pixel); font-size: 7px; letter-spacing: 0.08em;
+  padding: 8px 14px; white-space: nowrap; z-index: 9999;
+  text-shadow: 1px 1px 0 #000;
+  animation: toastUp90 0.3s step-end;
+}
+@keyframes toastUp90 { 0%{opacity:0;bottom:24px;} 100%{opacity:1;bottom:40px;} }
+
+/* ═══ SPINNER ═══ */
+.spin {
+  display: inline-block; width: 14px; height: 14px;
+  border: 2px solid #555; border-top-color: var(--term-green);
+  animation: spinning 0.6s linear infinite;
+}
+@keyframes spinning { to { transform: rotate(360deg); } }
+
+/* ═══ 1001 BINARY CURSOR ═══ */
+.typing-cursor {
+  display: inline-block;
+  font-family: var(--pixel); font-size: 8px;
+  vertical-align: middle;
+  animation: binaryCursor 1.2s step-end infinite;
+  opacity: 0.7;
+}
+@keyframes binaryCursor {
+  0%   { color: var(--term-green); opacity: 0.9; }
+  33%  { color: #00C8FF; opacity: 0.5; }
+  66%  { color: #BF00FF; opacity: 0.6; }
+  100% { color: var(--term-green); opacity: 0.9; }
+}
+
+/* Hide number spinners */
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+input[type=number] { -moz-appearance:textfield; }
+
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="sb-brand">CLUBICLES<span class="dot">.</span><span class="club">CLUB</span></div>
+  <div class="sb-right">
+    <button class="founder-btn" onclick="openFounder()">
+      <span class="f-blink"></span>FOUNDER
+    </button>
+    <div class="sb-live"><div class="sb-dot"></div>WIFI</div>
+    <div class="sb-clock" id="sb-clock">--:--</div>
+  </div>
+</div>
+
+<!-- TOP TAGLINE -->
+<div class="tagline-bar">
+  <div class="tagline-inner">
+    <span class="hl">CREATE A FREE PROFILE</span> · CONNECT WITH<br>
+    <span class="amber">COWORKING ENTHUSIASTS</span> NEAR YOU
+  </div>
+</div>
+
+<!-- ═══ SCREEN 1 · PHONE + PIN ═══ -->
+<div class="screen has-tagline active" id="sc-phone">
+  <div class="land-hero">
+    <!-- Hero block -->
+    <div class="hero-block">
+      <div class="hero-eyebrow">FREE WIFI · CAPTIVE PORTAL</div>
+      <div class="hero-logo">
+        <span class="c1">CLUBICLES</span><span class="sep">.</span><span class="c2">CLUB</span>
+      </div>
+      <div class="hero-sub"><span class="arrow">▸</span> OTP LOGIN · NO PASSWORD</div>
+    </div>
+
+    <!-- Fomo banner -->
+    <div class="fomo-banner">
+      <div class="fomo-label">FOUNDERS BUILDING HERE</div>
+      <div class="fomo-count"><span class="fomo-plus">500</span>+</div>
+    </div>
+
+    <!-- Form: Phone -->
+    <div class="form-block active" id="fb-phone">
+      <div class="form-block-hdr">
+        <div class="form-num">1</div>
+        <div class="form-block-title">PHONE NUMBER</div>
+        <div class="form-block-status" id="fb-phone-status">ACTIVE</div>
+      </div>
+      <div class="form-inner">
+        <label class="inp-label">COUNTRY + MOBILE</label>
+        <div class="split-row">
+          <div class="split-cc">
+            <div class="inp-wrap">
+              <span class="inp-prefix">+</span>
+              <input class="gen-inp" id="countryCode" type="tel" inputmode="numeric" pattern="[0-9]*" value="91" maxlength="4" style="font-size:20px;padding:10px 4px;" oninput="this.value=this.value.replace(/\D/g,'')">
+            </div>
+          </div>
+          <div class="split-main">
+            <div class="inp-wrap">
+              <input class="gen-inp" id="phoneInput" type="tel" inputmode="numeric" pattern="[0-9]*" placeholder="98765 43210" maxlength="10" oninput="onPhoneInput(this)" onkeydown="if(event.key==='Enter')requestOTP()">
+            </div>
+          </div>
+        </div>
+        <div class="err-line" id="phoneErr">■ ENTER VALID 10-DIGIT NUMBER</div>
+      </div>
+    </div>
+
+    <!-- Form: Pincode / City -->
+    <div class="form-block active" id="fb-pin">
+      <div class="form-block-hdr">
+        <div class="form-num">2</div>
+        <div class="form-block-title">DREAM COWORKING LOCATION</div>
+        <div class="form-block-status" id="fb-pin-status">ACTIVE</div>
+      </div>
+      <div class="form-inner">
+        <label class="inp-label">PIN CODE OR CITY</label>
+        <div class="inp-wrap">
+          <span class="inp-prefix">📍</span>
+          <input class="gen-inp" id="pinInput" type="text" inputmode="text" placeholder="560001 or BENGALURU" maxlength="24" oninput="onPinInput(this)" onkeydown="if(event.key==='Enter')requestOTP()" autocomplete="off" style="text-transform:uppercase;">
+        </div>
+        <div class="pin-city-badge" id="pinCityBadge"><div class="city-sq"></div><span></span></div>
+        <div class="err-line" id="pinErr">■ ENTER VALID PIN CODE OR CITY</div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div style="padding: 4px 0;">
+      <button class="btn-cta" id="otpBtn" onclick="requestOTP()">GET OTP →</button>
+    </div>
+
+    <div class="sys-note">
+      ■ NO PASSWORD · NO ACCOUNT<br>■ OTP VERIFICATION ONLY<br>■ POWERED BY IPNOTEC.NET
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 2 · OTP ═══ -->
+<div class="screen" id="sc-otp">
+  <div class="screen-header">
+    <div class="sh-step">STEP 2 OF 2 · VERIFY</div>
+    <div class="sh-title">ENTER <span>OTP CODE</span></div>
+  </div>
+  <div class="otp-body">
+    <div class="otp-info">
+      <div class="otp-info-line">CODE SENT TO <span class="phone-mask">+<span id="countryMask">91</span> <span id="phoneMask">—</span></span></div>
+      <div class="otp-info-demo">▸ DEMO MODE · USE 1234</div>
+    </div>
+
+    <label class="inp-label" style="text-align:center;">ENTER 4-DIGIT CODE</label>
+    <div class="otp-bar-wrap"><div class="otp-bar-fill" id="otp-bar"></div></div>
+    <div class="otp-digits">
+      <div class="od" id="od0"><input type="number" min="0" max="9" maxlength="1" inputmode="numeric"></div>
+      <div class="od" id="od1"><input type="number" min="0" max="9" maxlength="1" inputmode="numeric"></div>
+      <div class="od" id="od2"><input type="number" min="0" max="9" maxlength="1" inputmode="numeric"></div>
+      <div class="od" id="od3"><input type="number" min="0" max="9" maxlength="1" inputmode="numeric"></div>
+    </div>
+    <div class="otp-status" id="otp-status">AWAITING CODE...</div>
+
+    <button class="btn-cta" id="verifyBtn" onclick="verifyOTP()">VERIFY →</button>
+    <button class="btn-cta secondary" onclick="goBack()">← CHANGE NUMBER</button>
+
+    <div class="resend-row" id="resendRow">RESEND OTP · <span id="resendTimer">30s</span></div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 3 · VERIFIED CHOICE ═══ -->
+<div class="screen" id="sc-choice">
+  <div class="screen-header">
+    <div class="sh-step">VERIFIED · WIFI UNLOCKED ✓</div>
+    <div class="sh-title">JOIN <span>COWORKING COMMUNITY</span></div>
+  </div>
+  <div class="choice-body">
+    <div class="verified-ring">
+      <div class="verified-ring-inner">✓</div>
+    </div>
+
+    <div class="choice-title">JOIN THE FREE<br><span>COWORKING COMMUNITY</span></div>
+    <div class="choice-sub">CONNECT WITH FOUNDERS + BUILDERS<br>IN YOUR CITY</div>
+
+    <!-- Verified user data card -->
+    <div class="user-data-card">
+      <div class="udc-row"><span class="udc-key">PHONE</span><span class="udc-val g" id="udcPhone">—</span></div>
+      <div class="udc-row"><span class="udc-key">LOCATION</span><span class="udc-val" id="udcCity">—</span></div>
+      <div class="udc-row"><span class="udc-key">STATUS</span><span class="udc-val g">● VERIFIED</span></div>
+    </div>
+
+    <!-- Create profile card -->
+    <div class="profile-card" onclick="joinClubicles()">
+      <div class="vibgyor-strip cycle"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="profile-card-inner">
+        <div class="profile-card-label">CREATE FREE PROFILE</div>
+        <div class="profile-card-url">
+          <div class="live-sq"></div>
+          WWW.CLUBICLES.CLUB
+        </div>
+        <div class="profile-card-arrow">→ LAUNCH</div>
+      </div>
+      <div class="vibgyor-strip cycle"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+
+    <button class="ghost-btn" onclick="bookmarkAndSkip()">
+      BOOKMARK · CREATE LATER →
+    </button>
+
+    <button class="ghost-btn dark" onclick="browse()">
+      BROWSE THE INTERNET →
+    </button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer-bar">
+  <div class="fb-stat"><div class="fb-dot"></div><strong>WIFI</strong></div>
+  <div class="fb-divider"></div>
+  <div class="fb-stat">CLUBICLES<strong>.CLUB</strong></div>
+  <div class="fb-divider"></div>
+  <div class="fb-ipnotec">IPNOTEC</div>
+</div>
+
+</div><!-- shell -->
+
+<!-- ═══ FOUNDER MODAL ═══ -->
+<div class="modal-overlay" id="founderModal" onclick="closeFounderOutside(event)">
+  <div class="modal-win">
+    <div class="modal-titlebar">
+      <div class="modal-title-txt">FOUNDER · CONNECT.EXE</div>
+      <button class="modal-x" onclick="closeFounder()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-intro">
+        <div class="modal-intro-line">▸ DIRECT LINE TO FOUNDER</div>
+        <div class="modal-intro-line"><span class="amber">+91 62923 06090</span> · WHATSAPP</div>
+      </div>
+
+      <div class="modal-field">
+        <label class="modal-field-label">YOUR NAME</label>
+        <input class="modal-field-inp" type="text" id="fcName" placeholder="FULL NAME" autocomplete="name" style="text-transform:uppercase;">
+      </div>
+      <div class="modal-field">
+        <label class="modal-field-label">DESIGNATION / ROLE</label>
+        <input class="modal-field-inp" type="text" id="fcDesig" placeholder="FOUNDER · CTO · PM" style="text-transform:uppercase;">
+      </div>
+      <div class="modal-field">
+        <label class="modal-field-label">COLLABORATE ON...</label>
+        <textarea class="modal-field-inp" id="fcMsg" placeholder="TELL US WHAT YOU'RE BUILDING..."></textarea>
+      </div>
+
+      <button class="modal-wa-btn" onclick="sendToWhatsApp()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        SEND VIA WHATSAPP
+      </button>
+      <button class="modal-cancel-btn" onclick="closeFounder()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+const S = {
+  phone:'', name:'', email:'', pincode:'', city:'', countryCode:'91'
+};
+
+// ══════════════════════════════════════════════
+// AUDIO ENGINE
+// ══════════════════════════════════════════════
+let _ac;
+const ac = () => { if(!_ac) try{_ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}; return _ac; };
+
+function tone(freq, dur, vol=.1, wave='square', delay=0){
+  const c=ac(); if(!c) return;
+  try{
+    const o=c.createOscillator(), g=c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.type=wave; o.frequency.setValueAtTime(freq, c.currentTime+delay);
+    g.gain.setValueAtTime(0, c.currentTime+delay);
+    g.gain.linearRampToValueAtTime(vol, c.currentTime+delay+.01);
+    g.gain.exponentialRampToValueAtTime(.0001, c.currentTime+delay+dur);
+    o.start(c.currentTime+delay);
+    o.stop(c.currentTime+delay+dur+.01);
+  }catch(e){}
+}
+
+const snd = {
+  click:  ()=>{ tone(900,.05,.06,'square'); },
+  tap:    ()=>{ tone(600,.04,.05,'square'); },
+  pop:    ()=>{ tone(500,.08,.08,'square'); tone(800,.06,.05,'square',.04); },
+  open:   ()=>{ [400,600,800,1100].forEach((f,i)=>tone(f,.08,.06,'square',i*.04)); },
+  otp:    ()=>{ tone(1000,.08,.07,'square'); setTimeout(()=>tone(1400,.08,.05,'square'),80); },
+  err:    ()=>{ tone(200,.25,.08,'sawtooth'); },
+  success:()=>{ [500,700,900,1200,1600].forEach((f,i)=>tone(f,.12,.06,'square',i*.06)); },
+  type:   ()=>{ tone(700+Math.random()*200,.02,.02,'square'); },
+  cityOk: ()=>{ tone(1200,.06,.05,'square'); setTimeout(()=>tone(1600,.08,.04,'square'),60); },
+};
+
+document.addEventListener('touchstart',()=>{ try{ac()&&_ac.state==='suspended'&&_ac.resume()}catch(e){} },{once:true,passive:true});
+document.addEventListener('click',()=>{ try{ac()&&_ac.state==='suspended'&&_ac.resume()}catch(e){} },{once:true});
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+(function(){
+  // Clock
+  const tick=()=>{
+    const n=new Date();
+    document.getElementById('sb-clock').textContent =
+      n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');
+  };
+  tick(); setInterval(tick,15000);
+
+  // OTP cell wiring
+  for(let i=0;i<4;i++){
+    const cell=document.getElementById('od'+i);
+    const el=cell.querySelector('input');
+    el.addEventListener('input',function(){
+      if(this.value.length>1) this.value=this.value.slice(-1);
+      cell.classList.toggle('lit',!!this.value);
+      updateOtpBar();
+      snd.type();
+      if(this.value&&i<3) document.getElementById('od'+(i+1)).querySelector('input').focus();
+    });
+    el.addEventListener('keydown',function(e){
+      if(e.key==='Backspace'&&!this.value&&i>0) document.getElementById('od'+(i-1)).querySelector('input').focus();
+    });
+  }
+})();
+
+function updateOtpBar(){
+  let filled=0;
+  for(let i=0;i<4;i++){
+    if(document.getElementById('od'+i).querySelector('input').value) filled++;
+  }
+  document.getElementById('otp-bar').style.width=(filled*25)+'%';
+}
+
+// ══════════════════════════════════════════════
+// VIEW MANAGER
+// ══════════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+// SCREEN 1 · PHONE
+// ══════════════════════════════════════════════
+function onPhoneInput(el){
+  snd.type();
+  el.value = el.value.replace(/\D/g,'');
+  if(el.value.length>10) el.value=el.value.slice(0,10);
+  document.getElementById('phoneErr').classList.remove('show');
+  // Mark as done when 10 digits
+  const block=document.getElementById('fb-phone');
+  if(el.value.length===10){
+    block.classList.remove('active'); block.classList.add('done');
+    document.getElementById('fb-phone-status').textContent='OK';
+  } else {
+    block.classList.remove('done'); block.classList.add('active');
+    document.getElementById('fb-phone-status').textContent='ACTIVE';
+  }
+}
+
+// ══════════════════════════════════════════════
+// PINCODE / CITY AUTOFETCH
+// ══════════════════════════════════════════════
+let pinFetchTimer = null;
+
+async function fetchCityFromPin(pin){
+  const badge = document.getElementById('pinCityBadge');
+  const span = badge.querySelector('span');
+  badge.classList.add('show','loading');
+  badge.classList.remove('error');
+  span.textContent = 'LOCATING...';
+
+  try {
+    const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`, {signal: AbortSignal.timeout(5000)});
+    const data = await res.json();
+    if(data && data[0] && data[0].Status === 'Success' && data[0].PostOffice && data[0].PostOffice.length > 0){
+      const po = data[0].PostOffice[0];
+      const city = po.Division || po.District || po.Block || po.Name;
+      const state = po.State || '';
+      S.city = city;
+      S.pincode = pin;
+      badge.classList.remove('loading','error');
+      span.textContent = city.toUpperCase()+(state ? ' · '+state.toUpperCase() : '');
+      snd.cityOk();
+      document.getElementById('pinErr').classList.remove('show');
+      markPinDone();
+      return true;
+    } else {
+      badge.classList.remove('loading');
+      badge.classList.add('error');
+      span.textContent = 'PIN NOT FOUND';
+      S.city=''; S.pincode='';
+      return false;
+    }
+  } catch(e) {
+    badge.classList.remove('loading');
+    badge.classList.add('error');
+    span.textContent = 'LOOKUP FAILED';
+    return false;
+  }
+}
+
+function markPinDone(){
+  const block=document.getElementById('fb-pin');
+  block.classList.remove('active'); block.classList.add('done');
+  document.getElementById('fb-pin-status').textContent='OK';
+}
+
+function onPinInput(el){
+  snd.type();
+  const val = el.value.trim();
+  const badge = document.getElementById('pinCityBadge');
+  const span = badge.querySelector('span');
+  document.getElementById('pinErr').classList.remove('show');
+  const block=document.getElementById('fb-pin');
+
+  if(/^\d{6}$/.test(val)){
+    clearTimeout(pinFetchTimer);
+    pinFetchTimer = setTimeout(()=>fetchCityFromPin(val), 400);
+  } else if(val.length > 2){
+    clearTimeout(pinFetchTimer);
+    S.city = val;
+    S.pincode = '';
+    badge.classList.remove('show','loading','error');
+    span.textContent='';
+    markPinDone();
+  } else {
+    badge.classList.remove('show','loading','error');
+    span.textContent='';
+    S.city=''; S.pincode='';
+    block.classList.remove('done'); block.classList.add('active');
+    document.getElementById('fb-pin-status').textContent='ACTIVE';
+  }
+}
+
+function requestOTP(){
+  snd.click();
+  const ph = document.getElementById('phoneInput').value.replace(/\D/g,'');
+  if(ph.length!==10){
+    document.getElementById('phoneErr').classList.add('show');
+    snd.err(); return;
+  }
+  const pinVal = document.getElementById('pinInput').value.trim();
+  if(!pinVal){
+    document.getElementById('pinErr').classList.add('show');
+    snd.err(); return;
+  }
+
+  const cc = document.getElementById('countryCode').value.replace(/\D/g,'')||'91';
+  S.phone=ph;
+  S.countryCode=cc;
+  if(!S.city) S.city = pinVal.toUpperCase();
+
+  const btn=document.getElementById('otpBtn');
+  btn.innerHTML='<div class="spin"></div>';
+  btn.disabled=true;
+
+  setTimeout(()=>{
+    snd.otp();
+    btn.innerHTML='GET OTP →'; btn.disabled=false;
+    document.getElementById('phoneMask').textContent = ph.slice(0,5)+' *****';
+    document.getElementById('countryMask').textContent = cc;
+    showScreen('sc-otp');
+    setTimeout(()=>document.getElementById('od0').querySelector('input').focus(),300);
+    startResend();
+  },1200);
+}
+
+// ══════════════════════════════════════════════
+// SCREEN 2 · OTP
+// ══════════════════════════════════════════════
+let resendIv;
+function startResend(){
+  let t=30;
+  const el=document.getElementById('resendTimer');
+  const row=document.getElementById('resendRow');
+  row.classList.remove('ready');
+  el.textContent=t+'s';
+  clearInterval(resendIv);
+  resendIv=setInterval(()=>{
+    t--;
+    if(t<=0){ clearInterval(resendIv); el.textContent='RESEND'; row.classList.add('ready'); }
+    else el.textContent=t+'s';
+  },1000);
+}
+
+function goBack(){ snd.tap(); clearInterval(resendIv); showScreen('sc-phone'); }
+
+function verifyOTP(){
+  snd.click();
+  const code=['od0','od1','od2','od3'].map(id=>document.getElementById(id).querySelector('input').value).join('');
+  const btn=document.getElementById('verifyBtn');
+  btn.innerHTML='<div class="spin"></div>'; btn.disabled=true;
+  document.getElementById('otp-status').textContent='VERIFYING...';
+  document.getElementById('otp-status').className='otp-status';
+
+  setTimeout(()=>{
+    btn.innerHTML='VERIFY →'; btn.disabled=false;
+    if(code==='1234'){
+      snd.success();
+      document.getElementById('otp-status').textContent='✓ VERIFIED';
+      document.getElementById('otp-status').className='otp-status verified';
+      // Mark cells done
+      for(let i=0;i<4;i++) document.getElementById('od'+i).classList.add('done');
+      // Populate user data card
+      document.getElementById('udcPhone').textContent = '+'+S.countryCode+' '+S.phone.slice(0,5)+' *****';
+      document.getElementById('udcCity').textContent = (S.city||'—').toUpperCase();
+      setTimeout(()=>showScreen('sc-choice'), 600);
+    } else {
+      snd.err();
+      document.getElementById('otp-status').textContent='✗ INCORRECT CODE';
+      document.getElementById('otp-status').className='otp-status error';
+      for(let i=0;i<4;i++){
+        const cell=document.getElementById('od'+i);
+        cell.classList.remove('lit');
+        cell.querySelector('input').value='';
+      }
+      updateOtpBar();
+      document.getElementById('od0').querySelector('input').focus();
+    }
+  },900);
+}
+
+// ══════════════════════════════════════════════
+// JOIN → redirect
+// ══════════════════════════════════════════════
+function joinClubicles(){
+  snd.success();
+  window.location.href='https://www.clubicles.club';
+}
+
+function bookmarkAndSkip(){
+  snd.pop();
+  toast('BOOKMARK CLUBICLES.CLUB · CREATE LATER');
+  setTimeout(()=>{
+    window.location.href='http://captive.apple.com/hotspot-detect.html';
+  }, 2200);
+}
+
+function browse(){
+  snd.tap();
+  window.location.href='http://captive.apple.com/hotspot-detect.html';
+}
+
+// ══════════════════════════════════════════════
+// FOUNDER MODAL
+// ══════════════════════════════════════════════
+function openFounder(){
+  snd.open();
+  document.getElementById('founderModal').classList.add('open');
+  setTimeout(()=>document.getElementById('fcName').focus(),300);
+}
+function closeFounder(){
+  snd.tap();
+  document.getElementById('founderModal').classList.remove('open');
+}
+function closeFounderOutside(e){
+  if(e.target===document.getElementById('founderModal')) closeFounder();
+}
+
+function sendToWhatsApp(){
+  const name = document.getElementById('fcName').value.trim();
+  const desig = document.getElementById('fcDesig').value.trim();
+  const msg   = document.getElementById('fcMsg').value.trim();
+  if(!name){ document.getElementById('fcName').focus(); snd.err(); return; }
+  snd.success();
+  const txt = [
+    `*CLUBICLES FOUNDER CONNECT*`,``,
+    `*Name:* ${name}`,
+    desig ? `*Designation:* ${desig}` : '',``,
+    `*Message:*`, msg || 'I would like to collaborate.',``,
+    `_Sent via Clubicles WiFi Portal_`
+  ].filter(l=>l!==undefined).join('\n');
+  const waUrl = `https://wa.me/916292306090?text=${encodeURIComponent(txt)}`;
+  window.open(waUrl,'_blank');
+  closeFounder();
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function toast(msg){
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2500);
+}
+</script>
+</body>
+</html>
